@@ -46,6 +46,7 @@ namespace Geowerkstatt.Ilicop.Web.Controllers
                     ? (ilitoolsEnvironment.Ili2GpkgVersion ?? "undefined/not configured")
                     : "disabled",
                 AcceptedFileTypes = processor.SupportedFileExtensions.JoinNonEmpty(", "),
+                MaxUploadSizeBytes = configuration.GetValue<int?>("ILICOP_MAX_UPLOAD_SIZE_MB") is int mb ? mb * 1024 * 1024 : null,
             });
         }
     }
