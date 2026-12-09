@@ -33,7 +33,11 @@ export const About = (props) => {
           <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">
             GNU Affero General Public License v3.0 (AGPL-3.0)
           </a>
-          <a href="https://github.com/geowerkstatt/interlis-check-service-gwp" target="_blank" rel="noopener noreferrer">
+          <a
+            href="https://github.com/geowerkstatt/interlis-check-service-gwp"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             GitHub Repository
           </a>
           <a
