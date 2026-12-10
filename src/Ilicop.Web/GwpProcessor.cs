@@ -25,7 +25,7 @@ public class GwpProcessor : IProcessor
     private readonly ILogger<GwpProcessor> logger;
     private readonly GwpProcessorOptions gwpProcessorOptions;
     private readonly IlitoolsExecutor ilitoolsExecutor;
-    private readonly IEnumerable<string> allowedFileExtensionsForZippedFiles = [".xtf"];
+    private readonly IEnumerable<string> allowedFileExtensionsForZippedFiles = [".xtf", ".xml"];
 
     public IEnumerable<string> SupportedFileExtensions => [".xtf", ".zip"];
 
@@ -110,7 +110,10 @@ public class GwpProcessor : IProcessor
         }
     }
 
-    private List<NamedFile> UnzipTransferFile(NamedFile transferFile)
+    /// <summary>
+    /// Extracts the ZIP into the job directory, catalogue files (<c>.xml</c>) first, in the order they must be imported.
+    /// </summary>
+    internal List<NamedFile> UnzipTransferFile(NamedFile transferFile)
     {
         logger.LogInformation("Unzipping compressed file <{TransferFile}>", transferFile);
 
@@ -124,12 +127,15 @@ public class GwpProcessor : IProcessor
             throw new UnknownExtensionException(Path.GetExtension(unsupportedFile.Name), $"The ZIP file contains unsupported file types.");
         }
 
+        // Catalogues must be imported before the data referencing them, otherwise ili2gpkg drops those references.
+        var entriesInImportOrder = archive.Entries.OrderBy(e => IsCatalogueFile(e.Name) ? 0 : 1);
+
         var xtfFiles = new List<NamedFile>();
-        foreach (var entry in archive.Entries)
+        foreach (var entry in entriesInImportOrder)
         {
-            var sanitizedFileName = Path.ChangeExtension(
-                Path.GetRandomFileName(),
-                entry.Name.GetSanitizedFileExtension(allowedFileExtensionsForZippedFiles));
+            // Everything is stored as .xtf: Validator passes any .xml in the job directory to ilivalidator as an
+            // additional catalogue, which would duplicate the catalogue objects already contained in the export.
+            var sanitizedFileName = Path.ChangeExtension(Path.GetRandomFileName(), ".xtf");
             var extractedFilePath = Path.Combine(fileProvider.HomeDirectory.FullName, sanitizedFileName);
             var extractedFile = new NamedFile(extractedFilePath, entry.Name);
 
@@ -139,6 +145,9 @@ public class GwpProcessor : IProcessor
 
         return xtfFiles;
     }
+
+    private static bool IsCatalogueFile(string fileName) =>
+        Path.GetExtension(fileName).Equals(".xml", StringComparison.OrdinalIgnoreCase);
 
     private async Task<NamedFile> CreateTranslatedTransferFile(string gpkgPath, NamedFile transferFile, Profile profile, CancellationToken cancellationToken)
     {

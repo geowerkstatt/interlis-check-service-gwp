@@ -5,6 +5,7 @@
 ### Added
 
 - Profiles can be hidden from the profile selection by adding the category `http://codes.ilicop.ch/tags/hidden` in `ilidata.xml`. Hidden profiles can still be used for validation by specifying their id explicitly.
+- GWP profiles accept catalogue files (`.xml`) in a ZIP upload. They are imported before the transfer files (`.xtf`) and validated together with the data. A catalogue delivered with the same BID replaces the one in the profile template.
 
 ## v5.0.28 - 2026-07-02
 
