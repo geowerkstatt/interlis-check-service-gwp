@@ -11,9 +11,14 @@ export const CopyLinkToClipboard = ({ tooltipText, link, children, className }) 
   };
 
   return (
-    <div onClick={copyToClipboard} onMouseLeave={() => setWasCopied(false)} className={className}>
+    <button
+      type="button"
+      onClick={copyToClipboard}
+      onMouseLeave={() => setWasCopied(false)}
+      className={"button-reset " + className}
+    >
       {children}
       <span className="icon-tooltip-text">{wasCopied ? t("copyLinkToClipboard.linkCopied") : tooltipText}</span>
-    </div>
+    </button>
   );
 };

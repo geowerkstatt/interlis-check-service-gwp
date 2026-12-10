@@ -8,9 +8,8 @@ import { useTranslation } from "react-i18next";
 const getColor = (props) => {
   if (props.isDragActive) {
     return "#124A4F";
-  } else {
-    return "#124A4F99";
   }
+  return "#124A4F99";
 };
 
 const Container = styled.div`
@@ -33,13 +32,14 @@ const Container = styled.div`
 
 export const FileDropzone = ({
   acceptedFileTypes,
+  maxUploadSizeBytes,
   fileToCheck,
   fileToCheckRef,
   setFileToCheck,
   validationRunning,
   resetForm,
 }) => {
-  const [dropZoneError, setDropZoneError] = useState(undefined);
+  const [dropZoneError, setDropZoneError] = useState();
   const { t } = useTranslation();
 
   const onDropAccepted = useCallback(
@@ -49,7 +49,7 @@ export const FileDropzone = ({
       fileToCheckRef.current = acceptedFiles[0];
       setDropZoneError(undefined);
     },
-    [fileToCheckRef, setFileToCheck]
+    [fileToCheckRef, setFileToCheck],
   );
 
   const onDropRejected = useCallback(
@@ -80,7 +80,7 @@ export const FileDropzone = ({
       }
       resetForm();
     },
-    [resetForm, acceptedFileTypes]
+    [resetForm, acceptedFileTypes],
   );
 
   const removeFile = (e) => {
@@ -92,7 +92,7 @@ export const FileDropzone = ({
     onDropAccepted,
     onDropRejected,
     maxFiles: 1,
-    maxSize: 209715200,
+    maxSize: maxUploadSizeBytes ?? 209715200, // 200 MB
     accept: acceptedFileTypes,
   });
 
@@ -110,9 +110,9 @@ export const FileDropzone = ({
         )}
         {fileToCheck && (
           <div className="dropzone dropzone-text-file">
-            <span onClick={removeFile}>
+            <button type="button" className="button-reset" onClick={removeFile} aria-label={t("common.cancel")}>
               <MdCancel className="dropzone-icon" />
-            </span>
+            </button>
             {fileToCheck.name}
             {validationRunning && (
               <div>

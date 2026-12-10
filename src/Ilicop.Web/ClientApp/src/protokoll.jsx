@@ -28,7 +28,7 @@ export const Protokoll = (props) => {
       } else {
         setIndicateWaiting(false);
       }
-    }, 500)
+    }, 500),
   );
 
   const getTranslatedLogMessage = (logEntry) => {
