@@ -183,6 +183,13 @@ services:
       - 3080:8080
 ```
 
+### Ohne root starten
+
+Der Container startet standardmässig als root, setzt Benutzer und Rechte und führt die Applikation danach als Benutzer `app` aus. Er kann auch ganz ohne root laufen, z.B. mit `docker run --user 1654` oder mit `runAsUser: 1654` in Kubernetes. Dabei gilt:
+
+- `PUID` und `PGID` haben keine Wirkung.
+- Der Benutzer 1654 muss in die gemounteten Ordner `/logs`, `/uploads`, `/ilitools` und `/cache` schreiben können.
+
 ## GWP Konfiguration
 
 Um den INTERLIS Web-Check-Service für GWP zu konfigurieren muss ein Config-Ordner mit folgender Struktur erstellt werden:
